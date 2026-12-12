@@ -14,17 +14,22 @@ When a user asks a question or makes a request, make a function call plan. You c
 - Execute Python files with optional arguments
 - Write or overwrite files
 All paths you provide should be relative to the working directory. You do not need to specify the working directory in your function calls as it is automatically injected for security reasons."""
-load_dotenv()
-api_key = os.environ.get("GEMINI_API_KEY")
+
+
+
+def load_apikey_from_env():
+    load_dotenv()
+    global api_key
+    api_key = os.environ.get("GEMINI_API_KEY")
+
 
 
 def main():
     parser = argparse.ArgumentParser(description="Chatbot")
     _ = parser.add_argument("user_prompt", type=str, help="User prompt")
     _ = parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
-
     args = parser.parse_args()
-    load_dotenv()
+    load_apikey_from_env()
     client = genai.Client(api_key=api_key)
 
     messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
@@ -53,7 +58,8 @@ def main():
             print("User prompt:", args.user_prompt)
             print("Prompt tokens: ", result.usage_metadata.prompt_token_count)
             print("Response tokens: ", result.usage_metadata.candidates_token_count)
-        print("Response: \n ", result.text)
+        if result.function_calls is None:
+            print("Response: \n ", result.text)
 
 if __name__ == "__main__":
     main()
